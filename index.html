@@ -60,6 +60,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(15,31,61,.94);backdrop-f
 .portrait{position:relative;aspect-ratio:1/1;border-radius:24px;overflow:hidden;background:#12243b;border:1px solid rgba(212,169,78,.35);display:flex;align-items:center;justify-content:center}
 .portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
 .monogram{font-size:5.5rem;font-weight:800;color:var(--gold);letter-spacing:.04em}
+.wa-nums{margin-top:16px;color:#c9d2e3;font-size:.95rem}.wa-nums a{color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}.wa-nums a:hover{color:var(--gold)}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 .badges span{font-size:.8rem;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe5f0;border:1px solid rgba(255,255,255,.12)}
 /* stats */
@@ -116,7 +117,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(15,31,61,.94);backdrop-f
 .contact{background:var(--navy);color:#fff}
 .contact h2{color:#fff}
 .contact .lead{color:#c9d2e3}
-.contact-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:36px}
 .cbox{display:block;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);padding:24px;text-decoration:none;transition:background .2s,transform .2s}
 .cbox:hover{background:rgba(212,169,78,.14);transform:translateY(-3px)}
 .cbox .icon{font-size:1.5rem;margin-bottom:12px}
@@ -178,9 +179,10 @@ footer a{color:#c9d2e3}
       <p class="role">SaaS Business Development &amp; Solutions Consultant</p>
       <p class="intro">I help businesses understand their operational challenges and use SaaS, CRM, automation and AI-enabled solutions to work more efficiently, engage customers and grow.</p>
       <div class="ctas">
-        <a class="btn btn-gold" href="#contact" data-book>Book a Business Consultation</a>
+        <a class="btn btn-gold" href="#contact" data-book><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Book a call on WhatsApp</a>
         <a class="btn btn-ghost" href="#experience">Explore My Portfolio</a>
       </div>
+      <p class="wa-nums" id="waNums"></p>
       <div class="badges" aria-label="Focus areas">
         <span>UAE &amp; GCC market</span><span>WhatsApp Business API</span><span>SMS solutions</span><span>CRM &amp; dashboards</span><span>Arabic · English</span>
       </div>
@@ -340,7 +342,10 @@ footer a{color:#c9d2e3}
    ========================================================= */
 const CONFIG = {
   email: "ahmedbeli555y@gmail.com",
-  whatsapp: "201009681052",   // international format, digits only
+  whatsapp: [               // international format, digits only; the first is the main booking number
+    { label: "Egypt", digits: "201009681052", display: "+20 100 968 1052" },
+    { label: "UAE", digits: "971556107594", display: "+971 55 610 7594" },
+  ],
   bookingUrl: "",             // paste your Outlook Bookings link here
   linkedin: "https://www.linkedin.com/in/ahmed-medhat-126b4a3b3/",
   channels: [
@@ -365,14 +370,17 @@ mb.addEventListener("click", () => { const o = menu.classList.toggle("open"); mb
 menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => { menu.classList.remove("open"); mb.setAttribute("aria-expanded", false); }));
 
 // booking buttons
-const waLink = CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Hi Ahmed, I found your portfolio and would like to talk about my business.")}` : "";
+const waMsg = encodeURIComponent("Hi Ahmed, I found your portfolio and would like to book a call.");
+const waUrl = d => `https://wa.me/${d}?text=${waMsg}`;
+const waLink = CONFIG.whatsapp.length ? waUrl(CONFIG.whatsapp[0].digits) : "";
+$("#waNums").innerHTML = CONFIG.whatsapp.map(w => `${w.label}: <a href="${waUrl(w.digits)}" target="_blank" rel="noopener">${w.display}</a>`).join(" &nbsp;·&nbsp; ");
 const bookHref = CONFIG.bookingUrl || waLink || `mailto:${CONFIG.email}`;
 document.querySelectorAll("[data-book]").forEach(b => { b.href = bookHref; if (bookHref.startsWith("http")) { b.target = "_blank"; b.rel = "noopener"; } });
 
 // contact cards
 const cards = [];
 if (CONFIG.bookingUrl) cards.push({cls:"primary",icon:"📅",t:"Book a Business Consultation",s:"Pick a time that suits you",h:CONFIG.bookingUrl});
-if (waLink) cards.push({cls:CONFIG.bookingUrl?"":"primary",icon:"💬",t:"Let's Connect on WhatsApp",s:"Quick replies, Arabic or English",h:waLink});
+CONFIG.whatsapp.forEach((w,i) => cards.push({cls:(!CONFIG.bookingUrl && i===0)?"primary":"",icon:"💬",t:`Book a call on WhatsApp (${w.label})`,s:w.display,h:waUrl(w.digits)}));
 if (CONFIG.email) cards.push({icon:"✉️",t:"Send an Email",s:CONFIG.email,h:`mailto:${CONFIG.email}`});
 if (CONFIG.linkedin) cards.push({icon:"in",t:"Connect on LinkedIn",s:"Follow my posts and insights",h:CONFIG.linkedin});
 $("#contactGrid").innerHTML = cards.map(c => `<a class="cbox ${c.cls||""}" href="${c.h}" ${c.h.startsWith("http")?'target="_blank" rel="noopener"':""}><div class="icon">${c.icon}</div><b>${c.t}</b><small>${c.s}</small></a>`).join("");
